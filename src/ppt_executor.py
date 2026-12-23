@@ -552,13 +552,17 @@ def align_slide_center():
     current_shape.top = CENTER_TOP - current_shape.height // 2
     current_shape.left = CENTER_LEFT - current_shape.width // 2
 
+# The PPT content shown to the model reports positions and the slide size in EMU // 1000 (ppt_reader.SCALE),
+# so positions passed to set_left / set_top are in those units too and are scaled back to EMU here.
+POSITION_SCALE = 1000
+
 def set_left(left):
     global current_slide, current_shape
-    current_shape.left = left
+    current_shape.left = int(left * POSITION_SCALE)
 
 def set_top(top):
     global current_slide, current_shape
-    current_shape.top = top
+    current_shape.top = int(top * POSITION_SCALE)
 
 # table
 def insert_table(row_num, col_num):
