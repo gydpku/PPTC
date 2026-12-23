@@ -73,30 +73,10 @@ basic_APIs = [
     API(name="set_fill_color", parameters="(color)", description="This API sets the fill color of the selected object after the object is chosen.",
         parameter_description="It takes one parameter 'color', the color name to set as a string, such as 'red', 'purple'.",
         composition_instruction="You can set the fill color of content, title or textbox.",api_desc="fill color: red, purple, blue, green, yellow, orange"),
-    # ?
-    # API(name="align_top_right_corner", parameters="()", description="This API moves the selected object to the top right corner of the slide.",
-    #     composition_instruction="You should first choose an object before you can call align_top_right_corner()."),
-    # API(name="align_top_left_corner", parameters="()", description="This API moves the selected object to the top left corner of the slide.",
-    #     composition_instruction="You should first choose an object before you can call align_top_left_corner()."),
-    # API(name="align_bottom_right_corner", parameters="()", description="This API moves the selected object to the bottom right corner of the slide.",
-    #     composition_instruction="You should first choose an object before you can call align_bottom_right_corner()."),
-    # API(name="align_bottom_left_corner", parameters="()", description="This API moves the selected object to the bottom left corner of the slide.",
-    #     composition_instruction="You should first choose an object before you can call align_bottom_left_corner()."),
-    # API(name="align_slide_top", parameters="()", description="This API moves the selected object to the top side of the slide.",
-    #     composition_instruction="You should first choose an object before you can call align_slide_top()."),
-    # API(name="align_slide_bottom", parameters="()", description="This API moves the selected object to the bottom side of the slide.",
-    #     composition_instruction="You should first choose an object before you can call align_slide_bottom()."),
-    # API(name="align_slide_left", parameters="()", description="This API moves the selected object to the left side of the slide.",
-    #     composition_instruction="You should first choose an object before you can call align_slide_left()."),
-    # API(name="align_slide_right", parameters="()", description="This API moves the selected object to the right side of the slide.",
-    #     composition_instruction="You should first choose an object before you can call align_slide_right()."),
-    # API(name="align_slide_center", parameters="()", description="This API moves the selected object to the center of the slide.",
-    #     composition_instruction="You should first choose an object before you can call align_slide_center()."),
-    # ??
     API(name="set_left", parameters="(left)", description="This API moves and changes the object's position. It sets the x position of the selected object's leftmost point.",
-        parameter_description="It takes one parameter, the x position to set.",composition_instruction="You should first choose an object before you can change the left of it",api_desc="move an object, left, middle, center, right"),
+        parameter_description="It takes one parameter, the x position to set, in the same units as the positions and slide width shown in the PPT content.",composition_instruction="You should first choose an object before you can change the left of it",api_desc="move an object, left, middle, center, right"),
     API(name="set_top", parameters="(top)", description="This API moves and changes the object's position. It sets the y position of the selected object's upmost point.",
-        parameter_description="It takes one parameter, the y position to set.",composition_instruction="You should first choose an object before you can change the top of it",api_desc="move an object, top, middle, center, bottom"),  
+        parameter_description="It takes one parameter, the y position to set, in the same units as the positions and slide height shown in the PPT content.",composition_instruction="You should first choose an object before you can change the top of it",api_desc="move an object, top, middle, center, bottom"),  
 ]
 
 # text
@@ -176,8 +156,32 @@ def random_permutation(lst):
     random.shuffle(shuffled)
     return shuffled
 
+# Position APIs. The executor implements them and the feasible API sequences (labels) use them, so the
+# model must be able to see them. They are kept in their own list, appended last in get_all_APIs, so the
+# indices of all other APIs (used by the cached API embeddings for API selection) do not shift.
+position_APIs = [
+    API(name="align_top_right_corner", parameters="()", description="This API moves the selected object to the top right corner of the slide.",
+        composition_instruction="You should first choose an object before you can call align_top_right_corner()."),
+    API(name="align_top_left_corner", parameters="()", description="This API moves the selected object to the top left corner of the slide.",
+        composition_instruction="You should first choose an object before you can call align_top_left_corner()."),
+    API(name="align_bottom_right_corner", parameters="()", description="This API moves the selected object to the bottom right corner of the slide.",
+        composition_instruction="You should first choose an object before you can call align_bottom_right_corner()."),
+    API(name="align_bottom_left_corner", parameters="()", description="This API moves the selected object to the bottom left corner of the slide.",
+        composition_instruction="You should first choose an object before you can call align_bottom_left_corner()."),
+    API(name="align_slide_top", parameters="()", description="This API moves the selected object to the top side of the slide.",
+        composition_instruction="You should first choose an object before you can call align_slide_top()."),
+    API(name="align_slide_bottom", parameters="()", description="This API moves the selected object to the bottom side of the slide.",
+        composition_instruction="You should first choose an object before you can call align_slide_bottom()."),
+    API(name="align_slide_left", parameters="()", description="This API moves the selected object to the left side of the slide.",
+        composition_instruction="You should first choose an object before you can call align_slide_left()."),
+    API(name="align_slide_right", parameters="()", description="This API moves the selected object to the right side of the slide.",
+        composition_instruction="You should first choose an object before you can call align_slide_right()."),
+    API(name="align_slide_center", parameters="()", description="This API moves the selected object to the center of the slide.",
+        composition_instruction="You should first choose an object before you can call align_slide_center()."),
+]
+
 def get_all_APIs(args):
-    all_apis =  slide_APIs + choose_APIs + basic_APIs + text_APIs + picture_APIs+ shape_APIs + table_APIs + chart_APIs 
+    all_apis =  slide_APIs + choose_APIs + basic_APIs + text_APIs + picture_APIs+ shape_APIs + table_APIs + chart_APIs + position_APIs
     if args.api_update:
         all_apis += update_APIs
         all_apis = random_permutation(all_apis)
