@@ -161,8 +161,9 @@ def API_executor(lines, test=False,args=None):
     
 
 def set_ppt(ppt_path):
-    global slides, prs, current_shape, current_slide, table, picture, chart, smartart, textbox, shape
+    global slides, prs, current_shape, current_slide, table, picture, chart, smartart, textbox, shape, text_info_dict
     prs = Presentation(ppt_path)
+    text_info_dict = {}  # text style captured from another deck must not be applied to this one
     current_shape = None
     current_slide = None
     slides = None
